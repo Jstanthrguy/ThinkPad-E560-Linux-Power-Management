@@ -2,7 +2,7 @@
 
 ## Background
 
-The E560 was being repurposed as a household digital library server. A previous Debian Bookworm installation had exhibited progressive instability, and Windows 10 had exhibited S3 resume trouble. These historical symptoms motivated investigation but were not demonstrated to share a root cause with the current Linux shutdown problem.
+The E560 was being repurposed as a household digital library server. A previous Debian Bookworm installation had exhibited progressive instability, and Windows 10 had exhibited S3 resume trouble: the operator recalled rapid fan acceleration followed by abrupt power loss during wake. These historical symptoms motivated investigation but were not demonstrated to share a root cause with the current Linux shutdown problem.
 
 On Xubuntu, shutdown via SSH or local commands repeatedly left the red indicators illuminated or required a sustained power-button press before a subsequent startup. Some apparently successful shutdowns proved incomplete when normal restart was attempted.
 
@@ -67,6 +67,14 @@ rd.break=pre-mount rd.shell loglevel=7 intel_iommu=off
 The active kernel command line was checked, with ACPI left enabled. Normal `systemctl poweroff` from the pre-mount shell succeeded. The same parameter alone was then used for a normal Xubuntu boot and shutdown, also successfully.
 
 The change was subsequently made persistent through GRUB, with successful restart and SSH reconnection. Both GPU drivers remained bound. See [verification](VERIFICATION.md) for the final results.
+
+## Supplementary S3 investigation
+
+Suspension was initially disabled as a protective measure because of the historical resume failure and intended server role. After the shutdown workaround was verified, manual S3 suspension was restored for a separate test series while retaining `intel_iommu=off`. The production media SSD was still disconnected.
+
+Three controlled suspend/resume cycles succeeded, with elapsed intervals of 39 seconds, 1 minute 33 seconds and 5 minutes 25 seconds. Kernel logs confirmed ACPI S3 entry and exit, and the final kernel counters reported three successes and zero failures. The operator observed the normal slowly fading red indicators during suspension. Ethernet and Wi-Fi interface state and addressing recovered, and wired SSH access was independently confirmed after every cycle.
+
+See [S3 verification evidence](VERIFICATION.md#acpi-s3-suspend-and-resume). The result broadens the demonstrated working Linux power-management behavior; it does not identify the historical Windows failure mechanism or establish that disabling IOMMU was necessary for successful Linux S3 resume. An otherwise identical IOMMU-enabled S3 comparison was not performed.
 
 ## Interpretation
 
