@@ -1,2 +1,72 @@
-# ThinkPad-E560-Linux-Power-Management
-Verified Linux shutdown, restart, ACPI and Wake-on-LAN troubleshooting for the Lenovo ThinkPad E560. Documents the Intel IOMMU workaround, diagnostic methodology, firmware configuration and successful Xubuntu 26.04.1 LTS qualification.
+# ThinkPad E560: Linux power-off and restart workaround
+
+**Verified on one Lenovo ThinkPad E560, December 4, 2026.**
+
+If your E560 shuts down Linux but the red ThinkPad indicators stay on, and you must hold the power button before it can start again, this kernel parameter may help:
+
+```text
+intel_iommu=off
+```
+
+On the tested E560 this restored normal shutdown, restart, and closed-lid Wake-on-LAN cold startup. Both Intel and AMD graphics drivers remained bound. The workaround was independently tested first in a pre-mount initramfs environment, then in normal Xubuntu operation.
+
+> **Security and compatibility trade-off:** This disables the Intel IOMMU driver, reducing DMA isolation and affecting device passthrough. It is not a universal Linux performance or stability recommendation. Do not use it where IOMMU-backed isolation is required. The underlying defect has not been identified, and suspend/resume was not requalified.
+
+## Tested configuration
+
+| Component | Value |
+|---|---|
+| Machine | ThinkPad E560, type 20EV |
+| CPU | Intel Core i7-6500U |
+| RAM | 16 GB |
+| Firmware | R00ET69W (1.44), June 13, 2022 |
+| Embedded controller | R00HT69W (1.44) |
+| Intel ME | 11.8.92.4222 |
+| Operating system | Xubuntu 26.04.1 LTS |
+| Working kernel | 7.0.0-44-generic |
+| Earlier kernel exhibiting failure | 7.0.0-14-generic |
+| Graphics | Intel HD 520 (i915), AMD Mars / Radeon R7 M370 (amdgpu) |
+| Boot mode during successful tests | UEFI only, CSM disabled; Secure Boot off |
+
+## Try it for one boot first
+
+Save your work and keep a recovery path available. At the GRUB menu, select the normal Ubuntu entry, press **e**, and append `intel_iommu=off` to the line beginning with `linux`. Preserve other required parameters. Press Ctrl+X or F10 to boot. This edit is temporary.
+
+After booting, check:
+
+```bash
+cat /proc/cmdline
+sudo systemctl poweroff
+```
+
+Observe whether the power indicators extinguish. Verify a normal momentary power-button startup. Repeat with a temporary edit before testing restart. Do not mistake loss of SSH connectivity for successful hardware power-off.
+
+## Make it persistent only if the test works
+
+For Ubuntu-family systems using GRUB, back up and edit the configuration:
+
+```bash
+sudo cp -a /etc/default/grub /etc/default/grub.before-iommu
+sudo nano /etc/default/grub
+```
+
+Append the parameter inside the existing `GRUB_CMDLINE_LINUX_DEFAULT` value, preserving any other needed parameters. Example:
+
+```ini
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash intel_iommu=off"
+```
+
+```bash
+sudo update-grub
+sudo reboot
+```
+
+After reboot, verify `cat /proc/cmdline` and repeat the shutdown/startup and restart tests. To revert, remove just `intel_iommu=off` from the configuration, run `sudo update-grub`, and reboot. A temporary GRUB edit can also remove the parameter for one boot. Other bootloaders and distributions require their own configuration procedure.
+
+## Further reading
+
+- [Diagnostic history](DIAGNOSTIC_HISTORY.md): what failed, what succeeded, and how the boundary was isolated.
+- [Verification and limitations](VERIFICATION.md): evidence, Wake-on-LAN configuration, and untested behavior.
+- [Acknowledgments](ACKNOWLEDGMENTS.md): the prior L560 report that provided the breakthrough.
+
+This is a community case report, not a Lenovo or upstream Linux fix. Results on other systems may differ. Reports of successful or unsuccessful reproduction are welcome, with hardware model, firmware, kernel version and sanitized observations.
