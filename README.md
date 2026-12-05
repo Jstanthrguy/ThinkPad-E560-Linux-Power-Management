@@ -1,4 +1,4 @@
-# ThinkPad E560: Linux power-off and restart workaround
+# ThinkPad E560: Linux power-management workaround
 
 **Verified on one Lenovo ThinkPad E560, December 4, 2026.**
 
@@ -8,9 +8,9 @@ If your E560 shuts down Linux but the red ThinkPad indicators stay on, and you m
 intel_iommu=off
 ```
 
-On the tested E560 this restored normal shutdown, restart, and closed-lid Wake-on-LAN cold startup. Both Intel and AMD graphics drivers remained bound. The workaround was independently tested first in a pre-mount initramfs environment, then in normal Xubuntu operation.
+On the tested E560 this restored normal shutdown, restart, and closed-lid Wake-on-LAN cold startup. Both Intel and AMD graphics drivers remained bound. A subsequent test series also verified three successful ACPI S3 suspend/resume cycles with both network interfaces recovering. The workaround was independently tested first in a pre-mount initramfs environment, then in normal Xubuntu operation.
 
-> **Security and compatibility trade-off:** This disables the Intel IOMMU driver, reducing DMA isolation and affecting device passthrough. It is not a universal Linux performance or stability recommendation. Do not use it where IOMMU-backed isolation is required. The underlying defect has not been identified, and suspend/resume was not requalified.
+> **Security and compatibility trade-off:** This disables the Intel IOMMU driver, reducing DMA isolation and affecting device passthrough. It is not a universal Linux performance or stability recommendation. Do not use it where IOMMU-backed isolation is required. The underlying defect has not been identified. S3 suspend/resume passed three short-duration tests; hibernation and long-term reliability remain untested.
 
 ## Tested configuration
 
@@ -62,6 +62,12 @@ sudo reboot
 ```
 
 After reboot, verify `cat /proc/cmdline` and repeat the shutdown/startup and restart tests. To revert, remove just `intel_iommu=off` from the configuration, run `sudo update-grub`, and reboot. A temporary GRUB edit can also remove the parameter for one boot. Other bootloaders and distributions require their own configuration procedure.
+
+## Additional finding: S3 suspend/resume
+
+With `intel_iommu=off` retained, manual suspension was re-enabled and three ACPI S3 (`deep`) cycles completed successfully, with no recorded suspend failures. The longest suspend-to-resume interval was 5 minutes 25 seconds. The red ThinkPad indicators slowly faded in and out during suspension, and Ethernet, Wi-Fi and SSH connectivity recovered after resume. See the [S3 test evidence](VERIFICATION.md#acpi-s3-suspend-and-resume) for the test conditions and limitations.
+
+The machine had historically exhibited a fan surge followed by abrupt power loss when resuming from S3 under Windows 10. The successful Linux tests are consistent with a possible shared platform-level incompatibility, but do not establish the cause of the historical Windows failure. No Windows retest or controlled Linux S3 comparison with IOMMU enabled was performed.
 
 ## Further reading
 
