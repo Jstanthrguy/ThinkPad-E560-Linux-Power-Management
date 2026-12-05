@@ -70,3 +70,11 @@ After reboot, verify `cat /proc/cmdline` and repeat the shutdown/startup and res
 - [Acknowledgments](ACKNOWLEDGMENTS.md): the prior L560 report that provided the breakthrough.
 
 This is a community case report, not a Lenovo or upstream Linux fix. Results on other systems may differ. Reports of successful or unsuccessful reproduction are welcome, with hardware model, firmware, kernel version and sanitized observations.
+
+## Contributions and license
+
+This project documents independent validation of a previously published workaround on the ThinkPad E560. It does not claim original discovery of the workaround. See [Acknowledgments](ACKNOWLEDGMENTS.md) for prior work.
+
+Community contributions are welcome through issues and pull requests, including unsuccessful reproductions, corrections, and results from other hardware or kernel versions. Please distinguish observed results from hypotheses and omit private identifiers. Submit only material you have the right to share under the documentation license.
+
+The original documentation in this repository is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See [LICENSE](LICENSE) for the full terms. Attribution may identify this repository and its contributors. This license does not extend to third-party works, trademarks, or external resources cited here.
